@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Coordinador de aws-local-kit: consola interactiva con comandos (help, start, exit).
+# Uso: bin/aws-local-kit
+#      PORT=9300 ENDPOINT_PORTS=20 bin/aws-local-kit   (las variables se pasan a los scripts)
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LIB="$ROOT/lib"
+
+export PORT="${PORT:-9297}"
+export NAME="${NAME:-aws-emulator}"
+export ENDPOINT_PORTS="${ENDPOINT_PORTS:-0}"
+
+HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-180}"   # la primera vez se construye la imagen y tarda más
+CA="$HOME/.aws/emulator/$PORT/ca.pem"
+LOG=""
+EMU_PID=""
+
+if [ -t 1 ]; then B=$'\e[1m'; G=$'\e[32m'; R=$'\e[31m'; C=$'\e[36m'; D=$'\e[2m'; N=$'\e[0m'
+else B=""; G=""; R=""; C=""; D=""; N=""; fi
+
+banner() {
+  printf '%s\n' "${C}${B}"
+  echo "  ╔══════════════════════════╗"
+  echo "  ║      aws-local-kit       ║"
+  echo "  ╚══════════════════════════╝"
+  printf '%s\n' "${N}"
+  echo "  Bienvenido. Escribe ${B}help${N} para ver los comandos."
+  echo
+}
+
+help_cmd() {
+  cat <<EOF
+Comandos disponibles:
+
+  ${B}start${N}   Levanta AWS Emulator en Docker (puerto $PORT) y, cuando responde,
+          abre una subshell con la AWS CLI apuntando a él. Ahí solo escribes
+          comandos 'aws ...'. Al hacer 'exit' en la subshell se detiene el
+          emulador y vuelves aquí (todo se borra, vive en memoria).
+  ${B}help${N}    Muestra esta ayuda.
+  ${B}exit${N}    Sale de aws-local-kit (también 'quit' o Ctrl+D).
+
+Variables: PORT (por defecto 9297), NAME, ENDPOINT_PORTS (para bases de datos / WebSocket APIs).
+EOF
+}
+
+emulator_up() {
+  [ -f "$CA" ] && curl -sf --max-time 2 --cacert "$CA" "https://127.0.0.1:$PORT/__admin/health" >/dev/null
+}
+
+stop_emulator() {
+  if [ -n "$EMU_PID" ]; then
+    echo "${D}Deteniendo el emulador...${N}"
+    docker stop -t 5 "$NAME" >/dev/null 2>&1 || true
+    kill "$EMU_PID" 2>/dev/null || true
+    wait "$EMU_PID" 2>/dev/null || true
+    EMU_PID=""
+  fi
+  [ -n "$LOG" ] && rm -f "$LOG" && LOG=""
+}
+trap stop_emulator EXIT
+
+start_cmd() {
+  if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$NAME"; then
+    echo "${R}Ya existe un contenedor '$NAME'.${N} Detenlo (docker stop $NAME) o usa otro NAME." >&2
+    return 1
+  fi
+
+  LOG="$(mktemp)"
+  echo "Levantando el emulador en el puerto $PORT..."
+  "$LIB/start-aws-emulator.sh" >"$LOG" 2>&1 &
+  EMU_PID=$!
+
+  local waited=0 notice=0
+  until emulator_up; do
+    if ! kill -0 "$EMU_PID" 2>/dev/null; then
+      echo "${R}El emulador terminó antes de responder.${N} Últimas líneas del log:" >&2
+      tail -n 15 "$LOG" >&2
+      EMU_PID=""; stop_emulator
+      return 1
+    fi
+    if [ "$waited" -ge "$HEALTH_TIMEOUT" ]; then
+      echo "${R}El emulador no respondió en ${HEALTH_TIMEOUT}s.${N}" >&2
+      tail -n 15 "$LOG" >&2
+      stop_emulator
+      return 1
+    fi
+    if [ "$waited" -ge 5 ] && [ "$notice" -eq 0 ]; then
+      echo "${D}(la primera vez construye la imagen y tarda más; log: $LOG)${N}"
+      notice=1
+    fi
+    sleep 1; waited=$((waited+1))
+  done
+
+  echo "${G}✔ Emulador arriba.${N} Abriendo la AWS CLI..."
+  echo
+  if "$LIB/connect-aws-cli.sh"; then
+    :
+  else
+    echo "${R}No se pudo conectar la AWS CLI.${N}" >&2
+  fi
+  stop_emulator
+  echo
+  echo "Emulador detenido. Vuelves a aws-local-kit."
+}
+
+banner
+while true; do
+  if ! IFS= read -r -e -p "${B}aws-local-kit>${N} " line; then echo; break; fi
+  [ -n "$line" ] && history -s "$line"
+  case "$line" in
+    "") ;;
+    help|"?") help_cmd ;;
+    start) start_cmd ;;
+    exit|quit) break ;;
+    *) echo "Comando desconocido: '$line'. Escribe 'help'." ;;
+  esac
+done
+echo "Hasta luego."

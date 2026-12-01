@@ -1,0 +1,20 @@
+# Claude Code: configuración y permisos locales de cada persona
+.claude/settings.local.json
+
+# Archivos temporales y descargas
+*.zip
+awscliv2.zip
+aws/
+*.log
+*.tmp
+
+# Credenciales y certificados (nunca versionar)
+*.pem
+*.p12
+emulator_credentials
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+*.swp
+.DS_Store
