@@ -28,6 +28,8 @@ aws-local-kit/
 ./aws-local-kit
 ```
 
+![Demostración: arrancar el emulador con start y crear un bucket S3](docs/demo.gif)
+
 Se abre un menú con el prompt `aws-local-kit>`:
 
 | Comando | Qué hace |
