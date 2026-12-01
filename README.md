@@ -4,10 +4,9 @@ Kit para hacer pruebas de concepto con [AWS Emulator](https://docs.aws.amazon.co
 
 ## Requerimientos
 
-- **Linux.** Por ahora el kit solo está probado en Linux.
+- **Linux.** Por el momento disponible solo para ambientes linux.
 - **Docker** instalado y con permisos para ejecutarlo sin `sudo`.
-- **AWS CLI v2** (se recomienda la 2.35.0 o superior para instalar la skill de Claude). Si no la tienes, o tienes la v1, revisa la sección [Preparación](#preparación-una-sola-vez).
-- `curl` y `unzip`, solo si vas a usar `scripts/install-aws-cli.sh`.
+- **AWS CLI v2** (se recomienda la 2.35.0 o superior para instalar la skill de Claude). Si no la tienes, o tienes la v1 te puedes apoyar de /scripts/install-aws-client.sh y /scripts/uninstall.sh para remover y actualizar a la version correcta.
 
 ## Estructura
 
@@ -20,13 +19,6 @@ aws-local-kit/
 ├── docker/          Dockerfile del emulador
 └── .claude/skills/aws-emulator/   Skill instalada por install-claude-skill.sh
 ```
-
-## Preparación (una sola vez)
-
-1. `scripts/install-aws-cli.sh` instala AWS CLI v2, o te dice qué versión tienes. Si tenías la v1 (por ejemplo la de apt), ejecuta antes `scripts/uninstall-aws-cli.sh`.
-2. `scripts/install-claude-skill.sh` descarga la skill `aws-emulator`. Reinicia Claude Code una vez para que la detecte.
-
-La primera vez que hagas `start` se construye la imagen del emulador, lo que tarda un poco más porque descarga el paquete.
 
 ## Uso
 
