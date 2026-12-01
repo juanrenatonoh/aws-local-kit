@@ -1,6 +1,8 @@
 # aws-local-kit
 
-Kit para hacer pruebas de concepto con [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.md) en local, de forma efímera y sin ensuciar el sistema. Un coordinador (`./aws-local-kit`) levanta el emulador en Docker, te deja operar con la AWS CLI desde su propio prompt y, al salir, lo detiene y borra todo.
+Toolkit que prepara un ambiente local para probar servicios de AWS, con la ayuda de [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.md) y Docker.
+
+Un coordinador (`./aws-local-kit`) levanta el emulador en un contenedor, te deja operar con la AWS CLI desde su propio prompt y, al salir, lo detiene y borra todo. El ambiente es efímero y no ensucia tu sistema: no instala nada en él, y la AWS CLI solo apunta al emulador dentro de la sesión.
 
 ## Requerimientos
 
