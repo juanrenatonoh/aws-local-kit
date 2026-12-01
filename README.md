@@ -1,4 +1,6 @@
-# aws-local-kit
+<p align="center">
+  <img src="docs/portada.jpeg" alt="aws-local-kit" width="100%">
+</p>
 
 Toolkit que prepara un ambiente local para probar servicios de AWS, con la ayuda de [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.md) y Docker.
 
