@@ -1,0 +1,20 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Plantilla de ejemplo de aws-local-kit (bucket S3 + cola SQS).
+# Para usarla: INFRA_TEMPLATE=infra/example.yaml en tu .env, o 'apply infra/example.yaml' dentro de la sesión.
+
+Resources:
+  ExampleBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: aws-local-kit-example
+
+  ExampleQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: aws-local-kit-example
+
+Outputs:
+  BucketName:
+    Value: !Ref ExampleBucket
+  QueueUrl:
+    Value: !Ref ExampleQueue
