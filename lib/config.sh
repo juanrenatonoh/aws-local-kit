@@ -5,7 +5,7 @@
 # La plantilla para crearlo es .env.example.
 
 KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-KIT_KEYS=" PORT NAME ENDPOINT_PORTS REGION MEMORY HEALTH_TIMEOUT "
+KIT_KEYS=" PORT NAME ENDPOINT_PORTS REGION MEMORY HEALTH_TIMEOUT INFRA_TEMPLATE "
 
 if [ -f "$KIT_ROOT/.env" ]; then
   while IFS= read -r _line || [ -n "$_line" ]; do
@@ -31,6 +31,7 @@ export ENDPOINT_PORTS="${ENDPOINT_PORTS:-0}"
 export REGION="${REGION:-us-east-1}"
 export MEMORY="${MEMORY:-2g}"
 export HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-180}"
+export INFRA_TEMPLATE="${INFRA_TEMPLATE:-}"   # vacío = no se aplica ninguna plantilla
 
 # Validación
 _bad() { echo "Configuración inválida: $1 (valor: '$2'). Revisa tu .env o el entorno." >&2; return 1; }
@@ -40,5 +41,10 @@ _bad() { echo "Configuración inválida: $1 (valor: '$2'). Revisa tu .env o el e
 [[ "$MEMORY" =~ ^[0-9]+[kmgKMG]?$ ]] || { _bad MEMORY "$MEMORY"; return 1; }
 [[ "$REGION" =~ ^[a-z]{2}(-[a-z]+)+-[0-9]+$ ]] || { _bad REGION "$REGION"; return 1; }
 [[ "$NAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]] || { _bad NAME "$NAME"; return 1; }
+if [ -n "$INFRA_TEMPLATE" ]; then
+  case "$INFRA_TEMPLATE" in /*) ;; *) INFRA_TEMPLATE="$KIT_ROOT/$INFRA_TEMPLATE" ;; esac   # relativa a la raíz del kit
+  [ -f "$INFRA_TEMPLATE" ] || { _bad INFRA_TEMPLATE "$INFRA_TEMPLATE (no existe el archivo)"; return 1; }
+  export INFRA_TEMPLATE
+fi
 unset -f _bad
 return 0

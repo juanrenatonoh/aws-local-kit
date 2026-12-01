@@ -38,6 +38,7 @@ Comandos disponibles:
 
 Configuración (en .env o como variable de entorno; ver .env.example):
   PORT=$PORT  REGION=$REGION  NAME=$NAME  ENDPOINT_PORTS=$ENDPOINT_PORTS  MEMORY=$MEMORY  HEALTH_TIMEOUT=$HEALTH_TIMEOUT
+  INFRA_TEMPLATE=${INFRA_TEMPLATE:-(ninguna)}
 EOF
 }
 
@@ -106,6 +107,10 @@ session_loop() {
   (
     eval "$1"
     trap 'echo' INT   # Ctrl+C corta el comando en curso, no el coordinador
+    if [ -n "$INFRA_TEMPLATE" ]; then
+      echo
+      apply_infra "$INFRA_TEMPLATE" || echo "${R}La plantilla no se aplicó; sigues con el emulador vacío.${N}" >&2
+    fi
     echo
     echo "${G}${B}Listo para operar${N} | https://127.0.0.1:$PORT | cuenta 000000000000 | región $AWS_REGION"
     echo "Escribe comandos ${B}aws ...${N}. 'help' para ayuda, 'exit' para detener el emulador."
@@ -117,10 +122,29 @@ session_loop() {
         "") ;;
         help|"?") session_help ;;
         exit|quit|stop) break ;;
+        apply|apply\ *) apply_infra "${line#apply}" ;;
         *) eval "$line" ;;
       esac
     done
   )
+}
+
+# Aplica una plantilla de CloudFormation al emulador (stack 'aws-local-kit'). Corre dentro de la sesión.
+apply_infra() {
+  local f="${1#"${1%%[![:space:]]*}"}"
+  if [ -z "$f" ]; then
+    echo "Uso: apply <archivo.yaml>   (ruta absoluta, relativa a aquí o relativa al kit)" >&2; return 1
+  fi
+  [ -f "$f" ] || { [ -f "$ROOT/$f" ] && f="$ROOT/$f"; }
+  [ -f "$f" ] || { echo "${R}No existe la plantilla: $1${N}" >&2; return 1; }
+  echo "Aplicando plantilla ${B}${f#$ROOT/}${N}..."
+  if aws cloudformation deploy --template-file "$f" --stack-name aws-local-kit --no-fail-on-empty-changeset; then
+    echo "${G}✔ Plantilla aplicada.${N} Recursos:"
+    aws cloudformation describe-stack-resources --stack-name aws-local-kit \
+      --query 'StackResources[].[ResourceType,PhysicalResourceId]' --output text | sed 's/^/  /'
+  else
+    return 1
+  fi
 }
 
 session_help() {
@@ -130,6 +154,7 @@ Estás conectado al emulador. Escribe comandos de AWS CLI tal cual:
   aws s3 mb s3://mi-bucket
   aws sts get-caller-identity
 
+  ${B}apply <archivo>${N}  Aplica una plantilla de CloudFormation (ej. apply infra/example.yaml).
   ${B}help${N}   Muestra esta ayuda.
   ${B}exit${N}   Detiene el emulador y vuelve al menú (también 'stop' o Ctrl+D).
 EOF
