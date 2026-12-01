@@ -6,6 +6,10 @@ Toolkit que prepara un ambiente local para probar servicios de AWS, con la ayuda
 
 Un coordinador (`./aws-local-kit`) levanta el emulador en un contenedor, te deja operar con la AWS CLI desde su propio prompt y, al salir, lo detiene y borra todo. El ambiente es efímero y no ensucia tu sistema: no instala nada en él, y la AWS CLI solo apunta al emulador dentro de la sesión.
 
+## Filosofía
+
+aws-local-kit nació como una herramienta personal de desarrollo, y está pensada como una base o un punto de partida. Úsala, rómpela y adáptala a tu gusto. Si algo falla o tienes una idea, cuéntalo: sugiere el error o la mejora, o haz tu propia versión.
+
 ## Requerimientos
 
 - **Linux.** Por el momento disponible solo para ambientes linux.
@@ -93,7 +97,7 @@ El coordinador los usa por debajo, pero también funcionan por separado.
 | `uninstall-aws-cli.sh` | Desinstala la AWS CLI (apt, snap o instalador oficial), con confirmación. No toca `~/.aws`. |
 | `install-claude-skill.sh` | Verifica la CLI v2 (2.35.0 o superior) y descarga la skill oficial `aws-emulator` a `.claude/skills/` para que los agentes sepan operar el emulador. |
 
-## Reglas a recordar
+## Notas
 
 - Los recursos viven en memoria. Al salir de la sesión el emulador se detiene y, la próxima vez, empiezas desde cero.
 - No ejecutes `install-claude-skill.sh` dentro de la sesión: ahí la CLI apunta al emulador y el script se niega.
