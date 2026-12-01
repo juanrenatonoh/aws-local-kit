@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Coordinador de aws-local-kit: consola interactiva con comandos (help, start, exit).
-# Uso: bin/aws-local-kit
-#      PORT=9300 ENDPOINT_PORTS=20 bin/aws-local-kit   (las variables se pasan a los scripts)
+# Uso: ./aws-local-kit
+#      PORT=9300 ENDPOINT_PORTS=20 ./aws-local-kit   (las variables se pasan a los scripts)
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB="$ROOT/lib"
 
 export PORT="${PORT:-9297}"
@@ -34,9 +34,9 @@ help_cmd() {
 Comandos disponibles:
 
   ${B}start${N}   Levanta AWS Emulator en Docker (puerto $PORT) y, cuando responde,
-          abre una subshell con la AWS CLI apuntando a él. Ahí solo escribes
-          comandos 'aws ...'. Al hacer 'exit' en la subshell se detiene el
-          emulador y vuelves aquí (todo se borra, vive en memoria).
+          deja este mismo prompt conectado a él ("listo para operar"). Ahí solo
+          escribes comandos 'aws ...'. Con 'exit' se detiene el emulador y
+          vuelves al menú (todo se borra, vive en memoria).
   ${B}help${N}    Muestra esta ayuda.
   ${B}exit${N}    Sale de aws-local-kit (también 'quit' o Ctrl+D).
 
@@ -92,16 +92,50 @@ start_cmd() {
     sleep 1; waited=$((waited+1))
   done
 
-  echo "${G}✔ Emulador arriba.${N} Abriendo la AWS CLI..."
-  echo
-  if "$LIB/connect-aws-cli.sh"; then
-    :
+  echo "${G}✔ Emulador arriba.${N} Verificando la AWS CLI..."
+  local envtext
+  if envtext="$("$LIB/connect-aws-cli.sh" --env)"; then
+    session_loop "$envtext"
   else
     echo "${R}No se pudo conectar la AWS CLI.${N}" >&2
   fi
   stop_emulator
   echo
   echo "Emulador detenido. Vuelves a aws-local-kit."
+}
+
+# Sesión dentro del propio coordinador: las variables viven solo en esta subshell.
+session_loop() {
+  (
+    eval "$1"
+    trap 'echo' INT   # Ctrl+C corta el comando en curso, no el coordinador
+    echo
+    echo "${G}${B}Listo para operar${N} | https://127.0.0.1:$PORT | cuenta 000000000000 | región $AWS_REGION"
+    echo "Escribe comandos ${B}aws ...${N}. 'help' para ayuda, 'exit' para detener el emulador."
+    echo
+    while true; do
+      if ! IFS= read -r -e -p "${B}aws-local-kit${N}${G}:$PORT${N}${B}>${N} " line; then echo; break; fi
+      [ -n "$line" ] && history -s "$line"
+      case "$line" in
+        "") ;;
+        help|"?") session_help ;;
+        exit|quit|stop) break ;;
+        *) eval "$line" ;;
+      esac
+    done
+  )
+}
+
+session_help() {
+  cat <<EOF
+Estás conectado al emulador. Escribe comandos de AWS CLI tal cual:
+
+  aws s3 mb s3://mi-bucket
+  aws sts get-caller-identity
+
+  ${B}help${N}   Muestra esta ayuda.
+  ${B}exit${N}   Detiene el emulador y vuelve al menú (también 'stop' o Ctrl+D).
+EOF
 }
 
 banner

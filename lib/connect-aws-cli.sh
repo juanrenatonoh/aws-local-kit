@@ -2,6 +2,7 @@
 # Abre una subshell con el entorno apuntando al AWS Emulator.
 # Las variables solo existen dentro de esa subshell: al hacer `exit` desaparecen.
 # Uso: lib/connect-aws-cli.sh            (puerto 9297)
+#      lib/connect-aws-cli.sh --env      (valida y solo imprime las variables, sin abrir shell)
 #      PORT=9300 lib/connect-aws-cli.sh
 set -euo pipefail
 
@@ -58,6 +59,12 @@ if [ "$ACCOUNT" != "$EXPECTED_ACCOUNT" ]; then
   echo "  $ACCOUNT" >&2
   echo "No abro la shell para no arriesgar llamadas a AWS real." >&2
   exit 1
+fi
+
+# Modo --env: no abre shell, solo imprime las variables (lo usa bin/aws-local-kit)
+if [ "${1:-}" = "--env" ]; then
+  cat "$ENVF"
+  exit 0
 fi
 
 cat > "$RC" <<RCEOF
