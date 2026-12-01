@@ -7,11 +7,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB="$ROOT/lib"
 
-export PORT="${PORT:-9297}"
-export NAME="${NAME:-aws-emulator}"
-export ENDPOINT_PORTS="${ENDPOINT_PORTS:-0}"
-
-HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-180}"   # la primera vez se construye la imagen y tarda más
+. "$LIB/config.sh" || exit 1   # lee .env / entorno: PORT, NAME, ENDPOINT_PORTS, REGION, MEMORY, HEALTH_TIMEOUT
 CA="$HOME/.aws/emulator/$PORT/ca.pem"
 LOG=""
 EMU_PID=""
@@ -40,7 +36,8 @@ Comandos disponibles:
   ${B}help${N}    Muestra esta ayuda.
   ${B}exit${N}    Sale de aws-local-kit (también 'quit' o Ctrl+D).
 
-Variables: PORT (por defecto 9297), NAME, ENDPOINT_PORTS (para bases de datos / WebSocket APIs).
+Configuración (en .env o como variable de entorno; ver .env.example):
+  PORT=$PORT  REGION=$REGION  NAME=$NAME  ENDPOINT_PORTS=$ENDPOINT_PORTS  MEMORY=$MEMORY  HEALTH_TIMEOUT=$HEALTH_TIMEOUT
 EOF
 }
 

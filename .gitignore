@@ -8,6 +8,9 @@ aws/
 *.log
 *.tmp
 
+# Configuración personal de cada persona (la plantilla es .env.example)
+.env
+
 # Credenciales y certificados (nunca versionar)
 *.pem
 *.p12

@@ -8,7 +8,7 @@ set -euo pipefail
 
 INSTALL_URL="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
 EXPECTED_ACCOUNT="000000000000"
-PORT="${PORT:-9297}"
+. "$(dirname "$0")/config.sh" || exit 1   # PORT y REGION (ver .env.example)
 DIR="$HOME/.aws/emulator/$PORT"
 
 # 1. AWS CLI instalado y v2
@@ -46,8 +46,8 @@ export NODE_EXTRA_CA_CERTS=$DIR/ca.pem
 export SSL_CERT_FILE=$DIR/ca.pem
 export AWS_EC2_METADATA_DISABLED=true
 export AWS_DISABLE_HOST_PREFIX_INJECTION=true
-export AWS_REGION=us-east-1
-export AWS_DEFAULT_REGION=us-east-1
+export AWS_REGION=$REGION
+export AWS_DEFAULT_REGION=$REGION
 export AWS_DEFAULT_OUTPUT=json
 export AWS_PAGER=""
 ENVEOF
