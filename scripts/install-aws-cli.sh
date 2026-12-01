@@ -8,7 +8,7 @@ if command -v aws >/dev/null 2>&1; then
   echo ">> Ubicación: $(command -v aws)"
   case "$(aws --version 2>&1)" in
     aws-cli/2.*) ;;
-    *) echo ">> OJO: no es la v2. Para el emulador necesitas v2: ejecuta lib/uninstall-aws-cli.sh y luego este script." ;;
+    *) echo ">> OJO: no es la v2. Para el emulador necesitas v2: ejecuta scripts/uninstall-aws-cli.sh y luego este script." ;;
   esac
   exit 0
 fi

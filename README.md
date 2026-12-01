@@ -7,7 +7,7 @@ Kit para hacer pruebas de concepto con [AWS Emulator](https://docs.aws.amazon.co
 - **Linux.** Por ahora el kit solo está probado en Linux.
 - **Docker** instalado y con permisos para ejecutarlo sin `sudo`.
 - **AWS CLI v2** (se recomienda la 2.35.0 o superior para instalar la skill de Claude). Si no la tienes, o tienes la v1, revisa la sección [Preparación](#preparación-una-sola-vez).
-- `curl` y `unzip`, solo si vas a usar `lib/install-aws-cli.sh`.
+- `curl` y `unzip`, solo si vas a usar `scripts/install-aws-cli.sh`.
 
 ## Estructura
 
@@ -16,15 +16,15 @@ aws-local-kit/
 ├── aws-local-kit    Coordinador: el único comando que necesitas en el día a día
 ├── .env.example     Plantilla de configuración (opcional, ver Configuración)
 ├── infra/           Plantillas de CloudFormation (opcionales)
-├── lib/             Scripts internos del kit
+├── scripts/         Scripts internos del kit
 ├── docker/          Dockerfile del emulador
 └── .claude/skills/aws-emulator/   Skill instalada por install-claude-skill.sh
 ```
 
 ## Preparación (una sola vez)
 
-1. `lib/install-aws-cli.sh` instala AWS CLI v2, o te dice qué versión tienes. Si tenías la v1 (por ejemplo la de apt), ejecuta antes `lib/uninstall-aws-cli.sh`.
-2. `lib/install-claude-skill.sh` descarga la skill `aws-emulator`. Reinicia Claude Code una vez para que la detecte.
+1. `scripts/install-aws-cli.sh` instala AWS CLI v2, o te dice qué versión tienes. Si tenías la v1 (por ejemplo la de apt), ejecuta antes `scripts/uninstall-aws-cli.sh`.
+2. `scripts/install-claude-skill.sh` descarga la skill `aws-emulator`. Reinicia Claude Code una vez para que la detecte.
 
 La primera vez que hagas `start` se construye la imagen del emulador, lo que tarda un poco más porque descarga el paquete.
 
@@ -82,7 +82,7 @@ Para arrancar con recursos ya creados, indica una plantilla de CloudFormation en
 
 `infra/example.yaml` es un ejemplo con un bucket S3 y una cola SQS. Solo se ha probado con esos dos tipos de recurso.
 
-## Scripts internos (`lib/`)
+## Scripts internos (`scripts/`)
 
 El coordinador los usa por debajo, pero también funcionan por separado.
 

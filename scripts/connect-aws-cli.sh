@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Abre una subshell con el entorno apuntando al AWS Emulator.
 # Las variables solo existen dentro de esa subshell: al hacer `exit` desaparecen.
-# Uso: lib/connect-aws-cli.sh            (puerto 9297)
-#      lib/connect-aws-cli.sh --env      (valida y solo imprime las variables, sin abrir shell)
-#      PORT=9300 lib/connect-aws-cli.sh
+# Uso: scripts/connect-aws-cli.sh            (puerto 9297)
+#      scripts/connect-aws-cli.sh --env      (valida y solo imprime las variables, sin abrir shell)
+#      PORT=9300 scripts/connect-aws-cli.sh
 set -euo pipefail
 
 INSTALL_URL="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
@@ -14,19 +14,19 @@ DIR="$HOME/.aws/emulator/$PORT"
 # 1. AWS CLI instalado y v2
 if ! command -v aws >/dev/null 2>&1; then
   echo "AWS CLI no está instalado. Instálalo desde:" >&2
-  echo "  $INSTALL_URL   (o ejecuta lib/install-aws-cli.sh)" >&2
+  echo "  $INSTALL_URL   (o ejecuta scripts/install-aws-cli.sh)" >&2
   exit 1
 fi
 if [[ "$(aws --version 2>&1)" != aws-cli/2.* ]]; then
   echo "Se necesita AWS CLI v2 (tienes: $(aws --version 2>&1 | cut -d' ' -f1))." >&2
-  echo "Ejecuta lib/uninstall-aws-cli.sh y luego lib/install-aws-cli.sh, o mira: $INSTALL_URL" >&2
+  echo "Ejecuta scripts/uninstall-aws-cli.sh y luego scripts/install-aws-cli.sh, o mira: $INSTALL_URL" >&2
   exit 1
 fi
 
 # 2. Emulador corriendo (health check real, no solo que exista el archivo)
 if [ ! -f "$DIR/ca.pem" ] || ! curl -sf --max-time 3 --cacert "$DIR/ca.pem" "https://127.0.0.1:$PORT/__admin/health" >/dev/null; then
   echo "El emulador no responde en https://127.0.0.1:$PORT." >&2
-  echo "¿Está corriendo lib/start-aws-emulator.sh en otra terminal (mismo PORT=$PORT)?" >&2
+  echo "¿Está corriendo scripts/start-aws-emulator.sh en otra terminal (mismo PORT=$PORT)?" >&2
   exit 1
 fi
 

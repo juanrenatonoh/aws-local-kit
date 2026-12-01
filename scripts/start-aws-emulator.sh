@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Levanta AWS Emulator en primer plano (--rm). Ctrl+C = se borra todo.
-# Uso: lib/start-aws-emulator.sh            (solo puerto principal)
-#      ENDPOINT_PORTS=20 lib/start-aws-emulator.sh   (con puertos para bases de datos / WebSocket)
-#      NAME=otro-nombre PORT=9300 lib/start-aws-emulator.sh   (segunda instancia)
+# Uso: scripts/start-aws-emulator.sh            (solo puerto principal)
+#      ENDPOINT_PORTS=20 scripts/start-aws-emulator.sh   (con puertos para bases de datos / WebSocket)
+#      NAME=otro-nombre PORT=9300 scripts/start-aws-emulator.sh   (segunda instancia)
 set -euo pipefail
 . "$(dirname "$0")/config.sh" || exit 1   # PORT, NAME, ENDPOINT_PORTS, MEMORY (ver .env.example)
 cd "$KIT_ROOT"

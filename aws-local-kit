@@ -5,9 +5,9 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LIB="$ROOT/lib"
+SCRIPTS="$ROOT/scripts"
 
-. "$LIB/config.sh" || exit 1   # lee .env / entorno: PORT, NAME, ENDPOINT_PORTS, REGION, MEMORY, HEALTH_TIMEOUT
+. "$SCRIPTS/config.sh" || exit 1   # lee .env / entorno: PORT, NAME, ENDPOINT_PORTS, REGION, MEMORY, HEALTH_TIMEOUT
 CA="$HOME/.aws/emulator/$PORT/ca.pem"
 LOG=""
 EMU_PID=""
@@ -66,7 +66,7 @@ start_cmd() {
 
   LOG="$(mktemp)"
   echo "Levantando el emulador en el puerto $PORT..."
-  "$LIB/start-aws-emulator.sh" >"$LOG" 2>&1 &
+  "$SCRIPTS/start-aws-emulator.sh" >"$LOG" 2>&1 &
   EMU_PID=$!
 
   local waited=0 notice=0
@@ -92,7 +92,7 @@ start_cmd() {
 
   echo "${G}✔ Emulador arriba.${N} Verificando la AWS CLI..."
   local envtext
-  if envtext="$("$LIB/connect-aws-cli.sh" --env)"; then
+  if envtext="$("$SCRIPTS/connect-aws-cli.sh" --env)"; then
     session_loop "$envtext"
   else
     echo "${R}No se pudo conectar la AWS CLI.${N}" >&2

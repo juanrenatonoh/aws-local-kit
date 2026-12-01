@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configuración común del kit. Se carga con `. lib/config.sh` desde los demás scripts.
+# Configuración común del kit. Se carga con `. scripts/config.sh` desde los demás scripts.
 # Prioridad: variable de entorno > .env (personal, no versionado, opcional) > valor por defecto (abajo).
 # El .env no se ejecuta: solo se leen líneas CLAVE=valor de las claves permitidas.
 # La plantilla para crearlo es .env.example.
