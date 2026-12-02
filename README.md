@@ -56,6 +56,16 @@ Una vez conectado, escribe comandos de AWS CLI tal cual (`aws s3 mb s3://mi-buck
 
 Ctrl+C corta el comando en curso sin sacarte de la sesión.
 
+## Uso con un agente
+
+El kit está pensado para un flujo asistido: abres tu agente (por ejemplo Claude Code) en esta carpeta, y él lee `AGENTS.md` con las reglas del proyecto y la skill `aws-emulator` con lo que soporta el emulador. Le pides cosas como "crea una plantilla con una tabla DynamoDB y verifícala", y el agente opera el emulador por ti.
+
+**Tú supervisas.** Mientras no haya una protección automática, la seguridad depende de revisar lo que ejecuta:
+
+- Aprueba los comandos `aws ...` uno a uno. Deben ir precedidos de la carga de variables del emulador (`ENVF="$(scripts/connect-aws-cli.sh --env)" && eval "$ENVF" && aws ...`).
+- Rechaza cualquier `aws` suelto: sin esas variables iría a AWS real.
+- Al terminar, comprueba que no quede un contenedor `aws-emulator` corriendo.
+
 ## Configuración
 
 Todo es opcional: sin configurar nada, el kit usa los valores por defecto. Para cambiar algo:
