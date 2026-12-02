@@ -107,6 +107,23 @@ El coordinador los usa por debajo, pero también funcionan por separado.
 | `uninstall-aws-cli.sh` | Desinstala la AWS CLI (apt, snap o instalador oficial), con confirmación. No toca `~/.aws`. |
 | `install-claude-skill.sh` | Verifica la CLI v2 (2.35.0 o superior) y descarga la skill oficial `aws-emulator` a `.claude/skills/` para que los agentes sepan operar el emulador. |
 
+
+## Feedback y colaboración
+
+`aws-local-kit` es una herramienta personal que comparto con la comunidad para que otros desarrolladores puedan utilizarla, adaptarla y mejorarla.
+
+Si la utilizas, tu experiencia es bienvenida.
+
+- **Encontraste un error:** [Reportar un problema](https://github.com/juanrenatonoh/aws-local-kit/issues/new)
+- **Tienes una idea o mejora:** [Proponer una mejora](https://github.com/juanrenatonoh/aws-local-kit/issues/new)
+- **Tienes dudas o quieres compartir tu experiencia:** GitHub Discussions.
+- **Quieres modificarlo:** puedes hacer un fork y adaptar el proyecto a tus necesidades.
+
+No necesitas ser colaborador ni pedir permiso para experimentar con tu propia versión.
+
+Los comentarios, sugerencias y contribuciones son bienvenidos, pero no implican un compromiso de implementación o soporte.
+
+
 ## Notas
 
 - Los recursos viven en memoria. Al salir de la sesión el emulador se detiene y, la próxima vez, empiezas desde cero.
